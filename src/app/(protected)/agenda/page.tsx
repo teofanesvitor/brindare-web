@@ -27,7 +27,12 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
   ).neq("status", "Cancelado").order("event_date", { ascending: period !== "realizados" }).limit(200);
 
   if (period === "futuros") query = query.gte("event_date", today);
-  if (period === "realizados") query = query.eq("status", "Realizado").lt("event_date", today);
+  if (period === "realizados") query = query.eq("status", "Realizado");
+  if (period === "futuros") query = query.neq("status", "Realizado");
+  if (startDate) query = query.gte("event_date", startDate);
+  if (endDate) query = query.lte("event_date", endDate);
+  if (venueFilter) query = query.ilike("venue", `%${venueFilter}%`);
+  if (searchFilter) query = query.or(`client_name.ilike.%${searchFilter}%,ceremony_contact.ilike.%${searchFilter}%`);
   if (selectedStatus) query = query.eq("payment_status", selectedStatus);
 
   const [{ data: events, error }, { count: cancelledCount }, { count: orphanCancelledContracts }] = await Promise.all([
@@ -112,10 +117,6 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
             <select name="periodo" defaultValue={period} aria-label="Período">
               <option value="futuros">Próximos eventos</option><option value="realizados">Eventos realizados</option><option value="todos">Todos os eventos</option>
             </select>
-            <label className="agenda-filter-field">De<input type="date" name="inicio" defaultValue={startDate} aria-label="Data inicial"/></label>
-            <label className="agenda-filter-field">Até<input type="date" name="fim" defaultValue={endDate} aria-label="Data final"/></label>
-            <input name="local" placeholder="Filtrar local" aria-label="Local" defaultValue={venueFilter}/>
-            <input name="busca" placeholder="Cliente ou cerimonial" aria-label="Cliente ou cerimonial" defaultValue={searchFilter}/>
             <label className="agenda-filter-field">De<input type="date" name="inicio" defaultValue={startDate} aria-label="Data inicial"/></label>
             <label className="agenda-filter-field">Até<input type="date" name="fim" defaultValue={endDate} aria-label="Data final"/></label>
             <input name="local" placeholder="Filtrar local" aria-label="Local" defaultValue={venueFilter}/>
