@@ -4,7 +4,8 @@ import { usePathname } from "next/navigation";
 import { CalendarDays, ChartNoAxesCombined, FileText, LayoutDashboard, Package, Settings, Users, Wallet } from "lucide-react";
 const items = [
   { label: "Visão geral", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Agenda", href: "/agenda", icon: CalendarDays },\n  { label: "Análise", href: "/analise", icon: ChartNoAxesCombined },
+  { label: "Agenda", href: "/agenda", icon: CalendarDays },
+  { label: "Análise", href: "/analise", icon: ChartNoAxesCombined },
   { label: "Clientes", href: "/clientes", icon: Users },
   { label: "Financeiro", href: "/financeiro", icon: Wallet },
   { label: "Estoque", href: "/estoque", icon: Package },
