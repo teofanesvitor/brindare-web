@@ -8,7 +8,7 @@ const money = (c: number) =>
   new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(c / 100);
 const date = formatDateOnly;
 
-type SearchParams = Promise<{ status?: string; periodo?: string; payment?: string; signed?: string; created?: string; cancelled?: string; files?: string; purged?: string }>;
+type SearchParams = Promise<{ status?: string; periodo?: string; payment?: string; signed?: string; created?: string; cancelled?: string; files?: string; purged?: string; inicio?: string; fim?: string; local?: string; busca?: string }>;
 
 export default async function AgendaPage({ searchParams }: { searchParams: SearchParams }) {
   const filters = await searchParams;
@@ -108,11 +108,11 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
             <select name="periodo" defaultValue={period} aria-label="Período">
               <option value="futuros">Próximos eventos</option><option value="realizados">Eventos realizados</option><option value="todos">Todos os eventos</option>
             </select>
-            <label className="agenda-filter-field">De<input type="date" name="inicio" defaultValue={startDate} aria-label="Data inicial"/></label>\n            <label className="agenda-filter-field">Até<input type="date" name="fim" defaultValue={endDate} aria-label="Data final"/></label>\n            <input name="local" placeholder="Filtrar local" aria-label="Local" defaultValue={venueFilter}/>\n            <input name="busca" placeholder="Cliente ou cerimonial" aria-label="Cliente ou cerimonial" defaultValue={searchFilter}/>\n            <select name="status" defaultValue={selectedStatus} aria-label="Status de pagamento">
+            <label className="agenda-filter-field">De<input type="date" name="inicio" defaultValue={startDate} aria-label="Data inicial"/></label>\n            <label className="agenda-filter-field">Até<input type="date" name="fim" defaultValue={endDate} aria-label="Data final"/></label>\n            <input name="local" placeholder="Filtrar local" aria-label="Local" defaultValue={venueFilter}/>\n            <input name="busca" placeholder="Cliente ou cerimonial" aria-label="Cliente ou cerimonial" defaultValue={searchFilter}/>\n            <label className="agenda-filter-field">De<input type="date" name="inicio" defaultValue={startDate} aria-label="Data inicial"/></label>\n            <label className="agenda-filter-field">Até<input type="date" name="fim" defaultValue={endDate} aria-label="Data final"/></label>\n            <input name="local" placeholder="Filtrar local" aria-label="Local" defaultValue={venueFilter}/>\n            <input name="busca" placeholder="Cliente ou cerimonial" aria-label="Cliente ou cerimonial" defaultValue={searchFilter}/>\n            <select name="status" defaultValue={selectedStatus} aria-label="Status de pagamento">
               <option value="">Todos os status</option><option value="A pagar">A pagar</option>
               <option value="Confirmado">Confirmado</option><option value="Pago">Pago</option>
             </select>
-            <button type="submit">Filtrar</button>\n            <a href="/agenda" className="agenda-filter-clear">Limpar</a>
+            <button type="submit">Filtrar</button>\n            <a href="/agenda" className="agenda-filter-clear">Limpar</a>\n            <a href="/agenda" className="agenda-filter-clear">Limpar</a>
           </form>
         </div>
 
