@@ -124,9 +124,10 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
               <input type="hidden" name="local" value={venueFilter}/>
               <input type="hidden" name="busca" value={searchFilter}/>
               <input type="hidden" name="status" value={selectedStatus}/>
-              <select name="periodo" defaultValue={period} aria-label="Período" onChange={(e) => e.currentTarget.form?.requestSubmit()}>
+              <select name="periodo" defaultValue={period} aria-label="Período">
                 <option value="futuros">Próximos eventos</option><option value="realizados">Eventos realizados</option><option value="todos">Todos os eventos</option>
               </select>
+              <button type="submit">Aplicar</button>
             </form>
             <form method="get" className="agenda-filter-group">
               <input type="hidden" name="periodo" value={period}/><input type="hidden" name="local" value={venueFilter}/><input type="hidden" name="busca" value={searchFilter}/><input type="hidden" name="status" value={selectedStatus}/>
