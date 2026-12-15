@@ -38,7 +38,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
 
   const packageOptions = [...new Set(allEvents.map((e) => e.package_name?.trim()).filter(Boolean))] as string[];
   const normalizedVenueFilter = normalizeText(venueFilter);
-  const events = allEvents.filter((event) => {
+  const events = queryError ? [] : allEvents.filter((event) => {
     if (start && event.event_date < start) return false;
     if (end && event.event_date > end) return false;
     if (packageFilter && event.package_name !== packageFilter) return false;
