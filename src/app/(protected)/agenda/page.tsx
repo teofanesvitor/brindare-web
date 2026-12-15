@@ -8,7 +8,7 @@ const money = (c: number) =>
   new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(c / 100);
 const date = formatDateOnly;
 
-type SearchParams = Promise<{ status?: string; periodo?: string; payment?: string; signed?: string; created?: string; cancelled?: string; files?: string; purged?: string }>;
+type SearchParams = Promise<{ status?: string; periodo?: string; payment?: string; signed?: string; created?: string; cancelled?: string; files?: string; purged?: string; inicio?: string; fim?: string; local?: string; busca?: string }>;
 
 export default async function AgendaPage({ searchParams }: { searchParams: SearchParams }) {
   const filters = await searchParams;
@@ -17,13 +17,22 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
   const validStatuses = ["A pagar", "Confirmado", "Pago"];
   const selectedStatus = validStatuses.includes(filters.status || "") ? filters.status : "";
   const period = filters.periodo === "todos" ? "todos" : filters.periodo === "realizados" ? "realizados" : "futuros";
+  const startDate = filters.inicio || "";
+  const endDate = filters.fim || "";
+  const venueFilter = filters.local?.trim() || "";
+  const searchFilter = filters.busca?.trim() || "";
 
   let query = supabase.from("events").select(
     "id,contract_id,client_name,event_date,event_time,toast_time,venue,package_name,total_cents,deposit_cents,balance_cents,travel_cents,status,payment_status,glasses,fireworks,sparkles,tables,champagne,event_payments(amount_cents,paid_at,payment_method,notes),event_signed_contracts(id,storage_path,original_file_name,signed_at,created_at)"
   ).neq("status", "Cancelado").order("event_date", { ascending: period !== "realizados" }).limit(200);
 
   if (period === "futuros") query = query.gte("event_date", today);
-  if (period === "realizados") query = query.eq("status", "Realizado").lt("event_date", today);
+  if (period === "realizados") query = query.eq("status", "Realizado");
+  if (period === "futuros") query = query.neq("status", "Realizado");
+  if (startDate) query = query.gte("event_date", startDate);
+  if (endDate) query = query.lte("event_date", endDate);
+  if (venueFilter) query = query.ilike("venue", `%${venueFilter}%`);
+  if (searchFilter) query = query.or(`client_name.ilike.%${searchFilter}%,ceremony_contact.ilike.%${searchFilter}%`);
   if (selectedStatus) query = query.eq("payment_status", selectedStatus);
 
   const [{ data: events, error }, { count: cancelledCount }, { count: orphanCancelledContracts }] = await Promise.all([
@@ -108,11 +117,22 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
             <select name="periodo" defaultValue={period} aria-label="Período">
               <option value="futuros">Próximos eventos</option><option value="realizados">Eventos realizados</option><option value="todos">Todos os eventos</option>
             </select>
+            <label className="agenda-filter-field">De<input type="date" name="inicio" defaultValue={startDate} aria-label="Data inicial"/></label>
+            <label className="agenda-filter-field">Até<input type="date" name="fim" defaultValue={endDate} aria-label="Data final"/></label>
+            <input name="local" placeholder="Filtrar local" aria-label="Local" defaultValue={venueFilter}/>
+            <input name="busca" placeholder="Cliente ou cerimonial" aria-label="Cliente ou cerimonial" defaultValue={searchFilter}/>
+            <label className="agenda-filter-field">De<input type="date" name="inicio" defaultValue={startDate} aria-label="Data inicial"/></label>
+            <label className="agenda-filter-field">Até<input type="date" name="fim" defaultValue={endDate} aria-label="Data final"/></label>
+            <input name="local" placeholder="Filtrar local" aria-label="Local" defaultValue={venueFilter}/>
+            <input name="busca" placeholder="Cliente ou cerimonial" aria-label="Cliente ou cerimonial" defaultValue={searchFilter}/>
             <select name="status" defaultValue={selectedStatus} aria-label="Status de pagamento">
               <option value="">Todos os status</option><option value="A pagar">A pagar</option>
               <option value="Confirmado">Confirmado</option><option value="Pago">Pago</option>
             </select>
             <button type="submit">Filtrar</button>
+            <a href="/agenda" className="agenda-filter-clear">Limpar</a>
+            <a href="/agenda" className="agenda-filter-clear">Limpar</a>
+            <a href="/agenda" className="agenda-filter-clear">Limpar</a>
           </form>
         </div>
 
