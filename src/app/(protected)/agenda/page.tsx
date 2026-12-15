@@ -35,11 +35,15 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
   if (searchFilter) query = query.or(`client_name.ilike.%${searchFilter}%,ceremony_contact.ilike.%${searchFilter}%`);
   if (selectedStatus) query = query.eq("payment_status", selectedStatus);
 
-  const [{ data: events, error }, { count: cancelledCount }, { count: orphanCancelledContracts }] = await Promise.all([
+  const [{ data: events, error }, { count: cancelledCount }, { count: orphanCancelledContracts }, { data: filterOptions }] = await Promise.all([
     query,
     supabase.from("events").select("id", { count: "exact", head: true }).eq("status", "Cancelado"),
     supabase.from("contracts").select("id", { count: "exact", head: true }).eq("status", "cancelled"),
+    supabase.from("events").select("client_name,ceremony_contact,venue").neq("status", "Cancelado").limit(1000),
   ]);
+  const uniqueValues = (values: (string | null)[]) => [...new Set(values.map((value) => value?.trim()).filter((value): value is string => Boolean(value)))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const venueOptions = uniqueValues((filterOptions ?? []).map((event) => event.venue));
+  const clientOptions = uniqueValues((filterOptions ?? []).flatMap((event) => [event.client_name, event.ceremony_contact]));
   const rows = await Promise.all((events ?? []).map(async (event) => {
     const payments = (event.event_payments ?? []) as {
       amount_cents: number; paid_at: string; payment_method: string | null; notes: string | null;
@@ -113,27 +117,43 @@ export default async function AgendaPage({ searchParams }: { searchParams: Searc
         <div className="operation-title">
           <div><h2><CalendarDays size={17} /> Eventos</h2>
             </div>
-          <form className="agenda-filters" method="get">
-            <select name="periodo" defaultValue={period} aria-label="Período">
-              <option value="futuros">Próximos eventos</option><option value="realizados">Eventos realizados</option><option value="todos">Todos os eventos</option>
-            </select>
-            <label className="agenda-filter-field">De<input type="date" name="inicio" defaultValue={startDate} aria-label="Data inicial"/></label>
-            <label className="agenda-filter-field">Até<input type="date" name="fim" defaultValue={endDate} aria-label="Data final"/></label>
-            <input name="local" placeholder="Filtrar local" aria-label="Local" defaultValue={venueFilter}/>
-            <input name="busca" placeholder="Cliente ou cerimonial" aria-label="Cliente ou cerimonial" defaultValue={searchFilter}/>
-            <label className="agenda-filter-field">De<input type="date" name="inicio" defaultValue={startDate} aria-label="Data inicial"/></label>
-            <label className="agenda-filter-field">Até<input type="date" name="fim" defaultValue={endDate} aria-label="Data final"/></label>
-            <input name="local" placeholder="Filtrar local" aria-label="Local" defaultValue={venueFilter}/>
-            <input name="busca" placeholder="Cliente ou cerimonial" aria-label="Cliente ou cerimonial" defaultValue={searchFilter}/>
-            <select name="status" defaultValue={selectedStatus} aria-label="Status de pagamento">
-              <option value="">Todos os status</option><option value="A pagar">A pagar</option>
-              <option value="Confirmado">Confirmado</option><option value="Pago">Pago</option>
-            </select>
-            <button type="submit">Filtrar</button>
-            <a href="/agenda" className="agenda-filter-clear">Limpar</a>
-            <a href="/agenda" className="agenda-filter-clear">Limpar</a>
-            <a href="/agenda" className="agenda-filter-clear">Limpar</a>
-          </form>
+          <div className="agenda-filters">
+            <form method="get" className="agenda-filter-group agenda-filter-period">
+              <input type="hidden" name="inicio" value={startDate}/>
+              <input type="hidden" name="fim" value={endDate}/>
+              <input type="hidden" name="local" value={venueFilter}/>
+              <input type="hidden" name="busca" value={searchFilter}/>
+              <input type="hidden" name="status" value={selectedStatus}/>
+              <select name="periodo" defaultValue={period} aria-label="Período" onChange={(e) => e.currentTarget.form?.requestSubmit()}>
+                <option value="futuros">Próximos eventos</option><option value="realizados">Eventos realizados</option><option value="todos">Todos os eventos</option>
+              </select>
+            </form>
+            <form method="get" className="agenda-filter-group">
+              <input type="hidden" name="periodo" value={period}/><input type="hidden" name="local" value={venueFilter}/><input type="hidden" name="busca" value={searchFilter}/><input type="hidden" name="status" value={selectedStatus}/>
+              <label>Data de <input type="date" name="inicio" defaultValue={startDate}/></label>
+              <label>Até <input type="date" name="fim" defaultValue={endDate}/></label>
+              <button type="submit">Aplicar período</button>
+            </form>
+            <form method="get" className="agenda-filter-group">
+              <input type="hidden" name="periodo" value={period}/><input type="hidden" name="inicio" value={startDate}/><input type="hidden" name="fim" value={endDate}/><input type="hidden" name="busca" value={searchFilter}/><input type="hidden" name="status" value={selectedStatus}/>
+              <input name="local" list="agenda-locais" placeholder="Local do evento" aria-label="Local do evento" defaultValue={venueFilter}/>
+              <datalist id="agenda-locais">{venueOptions.map((value) => <option key={value} value={value}/>)}</datalist>
+              <button type="submit">Buscar local</button>
+            </form>
+            <form method="get" className="agenda-filter-group">
+              <input type="hidden" name="periodo" value={period}/><input type="hidden" name="inicio" value={startDate}/><input type="hidden" name="fim" value={endDate}/><input type="hidden" name="local" value={venueFilter}/><input type="hidden" name="status" value={selectedStatus}/>
+              <input name="busca" list="agenda-clientes" placeholder="Cliente ou cerimonial" aria-label="Cliente ou cerimonial" defaultValue={searchFilter}/>
+              <datalist id="agenda-clientes">{clientOptions.map((value) => <option key={value} value={value}/>)}</datalist>
+              <button type="submit">Buscar nome</button>
+            </form>
+            <form method="get" className="agenda-filter-group">
+              <input type="hidden" name="periodo" value={period}/><input type="hidden" name="inicio" value={startDate}/><input type="hidden" name="fim" value={endDate}/><input type="hidden" name="local" value={venueFilter}/><input type="hidden" name="busca" value={searchFilter}/>
+              <select name="status" defaultValue={selectedStatus} aria-label="Status de pagamento">
+                <option value="">Todos os status</option><option value="A pagar">A pagar</option><option value="Confirmado">Confirmado</option><option value="Pago">Pago</option>
+              </select><button type="submit">Aplicar status</button>
+            </form>
+            <a href="/agenda" className="agenda-filter-clear">Limpar filtros</a>
+          </div>
         </div>
 
         {filters.payment === "registered" && <p className="operation-success">Recebimento registrado com sucesso.</p>}
