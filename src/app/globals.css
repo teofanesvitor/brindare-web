@@ -245,3 +245,15 @@
 .intake-delete-reveal form{display:flex;width:100%;height:100%}
 .intake-delete-reveal button{display:flex;align-items:center;justify-content:center;width:100%;border:0;background:transparent;color:#fff;cursor:pointer}
 .intake-delete-reveal button:active{background:#982f26}
+
+
+/* Agenda: filtros independentes, organizados e responsivos */
+.agenda-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;width:100%;margin-top:14px}
+.agenda-filter-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px;background:#faf9f6;border:1px solid var(--line);border-radius:10px;min-width:0}
+.agenda-filter-group input,.agenda-filter-group select{height:38px;min-width:0;flex:1;width:100%;border:1px solid var(--line);border-radius:7px;padding:0 10px;background:#fff;font-size:13px;color:var(--ink)}
+.agenda-filter-group label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);flex:1;min-width:115px}
+.agenda-filter-group label input{min-width:0}
+.agenda-filter-group button{height:36px;border:0;border-radius:7px;background:var(--ink);color:#fff;padding:0 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.agenda-filter-clear{align-self:center;color:var(--muted);font-size:13px;text-decoration:none;padding:8px}
+.agenda-filter-clear:hover{text-decoration:underline}
+@media(max-width:640px){.agenda-filters{grid-template-columns:1fr}.agenda-filter-group{width:100%}.agenda-filter-group button{flex:0 0 auto}.agenda-filter-group label{flex:1 1 130px}}
