@@ -19,7 +19,6 @@ export const median = (values: number[]): number => {
 export const mean = (values: number[]): number =>
   values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0;
 
-/** Split venue strings into searchable terms while preserving useful place names. */
 export const splitVenue = (venue: string | null | undefined): string[] => {
   if (!venue?.trim()) return [];
   const fragments = venue.split(/[|,;\/\-–—]+|\s+\b(?:em|no|na|de|do|da)\b\s+/i)
@@ -30,7 +29,7 @@ export const splitVenue = (venue: string | null | undefined): string[] => {
 };
 
 const LOCALITIES: Array<{ municipality: string; locality: string; aliases: string[] }> = [
-  { municipality: "Maceió", locality: "Maceió — Ipioca / litoral norte", aliases: ["ipioca", "praia de ipioca"] },
+  { municipality: "Maceió", locality: "Maceió — Ipioca / litoral norte", aliases: ["ipioca", "praia de ipioca", "villa del mare"] },
   { municipality: "Maceió", locality: "Maceió — Pajuçara", aliases: ["pajucara"] },
   { municipality: "Maceió", locality: "Maceió — Ponta Verde", aliases: ["ponta verde"] },
   { municipality: "Maceió", locality: "Maceió — Jatiúca", aliases: ["jatiuca"] },
@@ -43,7 +42,7 @@ const LOCALITIES: Array<{ municipality: string; locality: string; aliases: strin
   { municipality: "Maceió", locality: "Maceió — Tabuleiro", aliases: ["tabuleiro", "tabuleiro dos martins"] },
   { municipality: "Maceió", locality: "Maceió — Farol", aliases: ["farol"] },
   { municipality: "Maceió", locality: "Maceió — Centro", aliases: ["centro de maceio", "centro maceio"] },
-  { municipality: "Maceió", locality: "Maceió — Massagueira / entorno", aliases: ["massagueira"] },
+  { municipality: "Marechal Deodoro", locality: "Marechal Deodoro — Massagueira", aliases: ["massagueira"] },
   { municipality: "Marechal Deodoro", locality: "Marechal Deodoro — Francês / Barra Nova", aliases: ["praia do frances", "frances", "barra nova"] },
   { municipality: "Marechal Deodoro", locality: "Marechal Deodoro — sede / zona rural", aliases: ["marechal deodoro"] },
   { municipality: "Barra de São Miguel", locality: "Barra de São Miguel", aliases: ["barra de sao miguel", "barra sao miguel"] },
@@ -59,6 +58,12 @@ const LOCALITIES: Array<{ municipality: string; locality: string; aliases: strin
   { municipality: "Messias", locality: "Messias", aliases: ["messias"] },
   { municipality: "Japaratinga", locality: "Japaratinga", aliases: ["japaratinga"] },
   { municipality: "Maragogi", locality: "Maragogi", aliases: ["maragogi"] },
+  { municipality: "São Luís do Quitunde", locality: "São Luís do Quitunde", aliases: ["sao luis do quitunde"] },
+  { municipality: "Flexeiras", locality: "Flexeiras", aliases: ["flexeiras"] },
+  { municipality: "Coqueiro Seco", locality: "Coqueiro Seco", aliases: ["coqueiro seco"] },
+  { municipality: "Boca da Mata", locality: "Boca da Mata", aliases: ["boca da mata"] },
+  { municipality: "Roteiro", locality: "Roteiro", aliases: ["roteiro"] },
+  { municipality: "Jequiá da Praia", locality: "Jequiá da Praia", aliases: ["jequia da praia"] },
 ];
 
 export const classifyVenueArea = (venue: string | null | undefined): AreaMatch => {
