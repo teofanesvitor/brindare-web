@@ -1,14 +1,3 @@
-export type EventAnalyticsRow = {
-  id: string;
-  client_name: string | null;
-  ceremony_contact: string | null;
-  event_date: string;
-  venue: string | null;
-  package_name: string | null;
-  total_cents: number | null;
-  status: string | null;
-};
-
 export type AreaMatch = {
   municipality: string;
   locality: string;
@@ -17,7 +6,7 @@ export type AreaMatch = {
 };
 
 export const normalizeText = (value: string) =>
-  value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("pt-BR")
+  value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("pt-BR")
     .replace(/[^a-z0-9]+/g, " ").trim();
 
 export const median = (values: number[]): number => {
@@ -30,17 +19,14 @@ export const median = (values: number[]): number => {
 export const mean = (values: number[]): number =>
   values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0;
 
-/**
- * Split venue text into searchable fragments. Removes common event-space words,
- * keeps municipality/neighborhood/address fragments, and normalizes accents.
- */
+/** Split venue strings into searchable terms while preserving useful place names. */
 export const splitVenue = (venue: string | null | undefined): string[] => {
   if (!venue?.trim()) return [];
-  const fragments = venue.split(/[|,;\\/\\-–—]+|\\s+\\b(?:em|no|na|de|do|da)\\b\\s+/i)
-    .map((part) => normalizeText(part))
+  const fragments = venue.split(/[|,;\/\-–—]+|\s+\b(?:em|no|na|de|do|da)\b\s+/i)
+    .map(normalizeText)
     .filter((part) => part.length >= 3);
-  const stopWords = new Set(["espaco", "sitio", "chacara", "salão", "salao", "eventos", "event", "buffet", "residencia"]);
-  return [...new Set(fragments.flatMap((part) => part.split(/\\s+/)).filter((token) => token.length >= 3 && !stopWords.has(token)))];
+  const stopWords = new Set(["espaco", "sitio", "chacara", "salao", "eventos", "event", "buffet", "residencia"]);
+  return [...new Set(fragments.flatMap((part) => part.split(/\s+/)).filter((token) => token.length >= 3 && !stopWords.has(token)))];
 };
 
 const LOCALITIES: Array<{ municipality: string; locality: string; aliases: string[] }> = [
@@ -57,9 +43,9 @@ const LOCALITIES: Array<{ municipality: string; locality: string; aliases: strin
   { municipality: "Maceió", locality: "Maceió — Tabuleiro", aliases: ["tabuleiro", "tabuleiro dos martins"] },
   { municipality: "Maceió", locality: "Maceió — Farol", aliases: ["farol"] },
   { municipality: "Maceió", locality: "Maceió — Centro", aliases: ["centro de maceio", "centro maceio"] },
-  { municipality: "Maceió", locality: "Maceió — Massagueira (limite urbano)", aliases: ["massagueira"] },
+  { municipality: "Maceió", locality: "Maceió — Massagueira / entorno", aliases: ["massagueira"] },
   { municipality: "Marechal Deodoro", locality: "Marechal Deodoro — Francês / Barra Nova", aliases: ["praia do frances", "frances", "barra nova"] },
-  { municipality: "Marechal Deodoro", locality: "Marechal Deodoro — sede / zona rural", aliases: ["marechal deodor", "marechal deodoro", "md"] },
+  { municipality: "Marechal Deodoro", locality: "Marechal Deodoro — sede / zona rural", aliases: ["marechal deodoro"] },
   { municipality: "Barra de São Miguel", locality: "Barra de São Miguel", aliases: ["barra de sao miguel", "barra sao miguel"] },
   { municipality: "Coruripe", locality: "Coruripe — Pontal", aliases: ["pontal do coruripe", "coruripe"] },
   { municipality: "Satuba", locality: "Satuba", aliases: ["satuba"] },
@@ -84,11 +70,10 @@ export const classifyVenueArea = (venue: string | null | undefined): AreaMatch =
     );
     if (alias) return { municipality: item.municipality, locality: item.locality, confidence: "high", matchedToken: alias };
   }
-  // Recognize known local city/venue suffixes even when the venue name is long.
-  const city = ["maceio", "marechal deodoro", "barra de sao miguel", "coruripe", "satuba", "rio largo", "pilar", "paripueira", "uniao dos palmares", "matriz de camaragibe"];
-  const matched = city.find((name) => normalized.includes(name));
+  const cities = ["maceio", "marechal deodoro", "barra de sao miguel", "coruripe", "satuba", "rio largo", "pilar", "paripueira", "uniao dos palmares", "matriz de camaragibe"];
+  const matched = cities.find((name) => normalized.includes(name));
   if (matched) {
-    const municipality = matched === "maceio" ? "Maceió" : matched.replace(/\\b\\w/g, (c) => c.toUpperCase());
+    const municipality = matched === "maceio" ? "Maceió" : matched;
     return { municipality, locality: municipality + " — localidade não especificada", confidence: "medium", matchedToken: matched };
   }
   return { municipality: "Não identificado", locality: "Local sem município identificado", confidence: "low", matchedToken: tokens.slice(-2).join(" ") || normalized || "sem local" };
