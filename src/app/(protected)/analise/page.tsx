@@ -9,7 +9,7 @@ type SearchParams = Promise<{ inicio?: string; fim?: string; pacote?: string; lo
 type EventRow = { id: string; client_name: string | null; ceremony_contact: string | null; event_date: string; venue: string | null; package_name: string | null; total_cents: number | null; status: string | null };
 
 function BarList({ items, valueMax, format = (n: number) => n.toLocaleString("pt-BR") }: { items: { label: string; value: number; detail?: string }[]; valueMax?: number; format?: (value: number) => string }) {
-  const max = Math.max(1, valueMax ?? ...items.map((item) => item.value));
+  const max = Math.max(1, ...(valueMax !== undefined ? [valueMax] : items.map((item) => item.value)));
   if (!items.length) return <p className="operation-empty">Sem dados para exibir.</p>;
   return <div className="dashboard-list">{items.map((item) => <div className="dashboard-list-row" key={item.label}>
     <div className="dashboard-list-content">
@@ -27,8 +27,6 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
   const db = await createClient();
   const allEvents: EventRow[] = [];
   let queryError: string | null = null;
-
-  // Pagina os resultados para não truncar silenciosamente acima do limite padrão do Supabase.
   for (let offset = 0; ; offset += 1000) {
     const { data, error } = await db.from("events").select("id,client_name,ceremony_contact,event_date,venue,package_name,total_cents,status")
       .neq("status", "Cancelado").order("event_date", { ascending: true }).range(offset, offset + 999);
