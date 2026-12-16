@@ -15,6 +15,7 @@ const validInput = (overrides: Record<string, unknown> = {}) => ({
   city: "Maceió",
   venue: "Espaço Teste",
   packageName: "Celebração",
+  packageValue: "650.00",
   total: "750.00",
   deposit: "300.00",
   balance: "450.00",
@@ -50,22 +51,22 @@ describe("validação e normalização do contrato", () => {
     expect(result.success).toBe(false);
   });
 
-  it.each([
-    ["Essencial", 450],
-    ["Celebração", 650],
-    ["Luxo", 900],
-  ] as const)("valida o preço fixo do pacote %s", (packageName, price) => {
+  it("aceita o preço sugerido do pacote", () => {
+    const result = contractSchema.safeParse(validInput());
+    expect(result.success).toBe(true);
+  });
+
+  it("aceita valor personalizado ou desconto no pacote", () => {
     const result = contractSchema.safeParse(validInput({
-      packageName,
-      total: String(price + 100),
-      travel: "100",
-      deposit: "300",
-      balance: String(price + 100 - 300),
+      packageValue: "550.00",
+      total: "650.00",
+      deposit: "300.00",
+      balance: "350.00",
     }));
     expect(result.success).toBe(true);
   });
 
-  it("rejeita total diferente do preço do pacote mais deslocamento", () => {
+  it("rejeita total diferente do valor informado do pacote mais deslocamento", () => {
     const result = contractSchema.safeParse(validInput({ total: "800.00" }));
     expect(result.success).toBe(false);
   });
