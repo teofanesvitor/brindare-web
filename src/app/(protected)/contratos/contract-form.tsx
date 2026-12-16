@@ -8,7 +8,7 @@ type InitialData = {
   clientId?: string; contractId?: string; client?: string; cpf?: string; rg?: string; phone?: string; email?: string;
   address?: string; neighborhood?: string; city?: string; eventDate?: string; eventTime?: string;
   toastTime?: string; venue?: string; packageName?: string; additionalRequests?: string;
-  travel?: number; deposit?: number; mesa?: number; tacas?: number; fogos?: number; sparkles?: number; champagne?: number;
+  packageValue?: number; travel?: number; deposit?: number; mesa?: number; tacas?: number; fogos?: number; sparkles?: number; champagne?: number;
 };
 type FieldProps = { label: string; name: string; type?: string; required?: boolean; defaultValue?: string | number; min?: string; step?: string };
 
@@ -105,7 +105,7 @@ export function ContractForm({ initialData = {} }: { initialData?: InitialData }
   const [pending, startTransition] = useTransition();
   const [result, setResult] = useState<ContractActionResult | null>(null);
   const [packageName, setPackageName] = useState(initialData.packageName || "");
-  const [packageValueCents, setPackageValueCents] = useState((packagePrices[initialData.packageName || ""] || 0) * 100);
+  const [packageValueCents, setPackageValueCents] = useState(Math.round(Number(initialData.packageValue ?? packagePrices[initialData.packageName || ""] ?? 0) * 100));
   const [travelCents, setTravelCents] = useState(Math.round(Number(initialData.travel || 0) * 100));
   const [depositCents, setDepositCents] = useState(Math.round(Number(initialData.deposit || 0) * 100));
   const [depositEdited, setDepositEdited] = useState(initialData.deposit !== undefined);
