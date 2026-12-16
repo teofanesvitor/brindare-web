@@ -22,8 +22,6 @@ const phone = z.string().optional().default("")
   .refine((value) => value === "" || /^\d{11}$/.test(value),
     "Informe um celular válido com DDD e 11 dígitos.");
 
-const packagePrices = { Essencial: 450, Celebração: 650, Luxo: 900 } as const;
-
 export const contractSchema = z.object({
   clientId: z.string().uuid().optional(),
   contractId: z.string().uuid().optional(),
