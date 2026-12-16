@@ -30,7 +30,7 @@ export default async function ContratosPage({ searchParams }: { searchParams: Pr
     contractId: string; clientId?: string; client?: string; cpf?: string; rg?: string; phone?: string;
     email?: string; address?: string; neighborhood?: string; city?: string; eventDate?: string;
     eventTime?: string; toastTime?: string; venue?: string; packageName?: string;
-    travel?: number; deposit?: number; mesa?: number; tacas?: number; fogos?: number; sparkles?: number; champagne?: number;
+    packageValue?: number; travel?: number; deposit?: number; mesa?: number; tacas?: number; fogos?: number; sparkles?: number; champagne?: number;
   } : client ? {
     clientId: client.id, client: client.full_name, cpf: client.cpf || "", rg: client.rg || "",
     phone: client.phone || "", email: client.email || "", address: client.address || "",

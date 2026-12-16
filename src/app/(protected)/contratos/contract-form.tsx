@@ -8,7 +8,7 @@ type InitialData = {
   clientId?: string; contractId?: string; client?: string; cpf?: string; rg?: string; phone?: string; email?: string;
   address?: string; neighborhood?: string; city?: string; eventDate?: string; eventTime?: string;
   toastTime?: string; venue?: string; packageName?: string; additionalRequests?: string;
-  travel?: number; deposit?: number; mesa?: number; tacas?: number; fogos?: number; sparkles?: number; champagne?: number;
+  packageValue?: number; travel?: number; deposit?: number; mesa?: number; tacas?: number; fogos?: number; sparkles?: number; champagne?: number;
 };
 type FieldProps = { label: string; name: string; type?: string; required?: boolean; defaultValue?: string | number; min?: string; step?: string };
 
@@ -105,11 +105,11 @@ export function ContractForm({ initialData = {} }: { initialData?: InitialData }
   const [pending, startTransition] = useTransition();
   const [result, setResult] = useState<ContractActionResult | null>(null);
   const [packageName, setPackageName] = useState(initialData.packageName || "");
+  const [packageValueCents, setPackageValueCents] = useState(Math.round(Number(initialData.packageValue ?? packagePrices[initialData.packageName || ""] ?? 0) * 100));
   const [travelCents, setTravelCents] = useState(Math.round(Number(initialData.travel || 0) * 100));
   const [depositCents, setDepositCents] = useState(Math.round(Number(initialData.deposit || 0) * 100));
   const [depositEdited, setDepositEdited] = useState(initialData.deposit !== undefined);
-  const packageCents = (packagePrices[packageName] || 0) * 100;
-  const totalCents = packageCents + travelCents;
+  const totalCents = packageValueCents + travelCents;
   const effectiveDepositCents = depositEdited ? depositCents : Math.round(totalCents / 2);
   const balanceCents = Math.max(0, totalCents - effectiveDepositCents);
 
@@ -129,7 +129,7 @@ export function ContractForm({ initialData = {} }: { initialData?: InitialData }
       <Field label="Horário do evento" name="eventTime" type="time" required defaultValue={initialData.eventTime || ""}/>
       <Field label="Horário do brinde" name="toastTime" type="time" defaultValue={initialData.toastTime || ""}/>
       <Field label="Local do evento" name="venue" required defaultValue={initialData.venue || ""}/>
-      <label className="contract-field"><span>Pacote *</span><select name="packageName" required value={packageName} onChange={(event) => setPackageName(event.target.value)}>
+      <label className="contract-field"><span>Pacote *</span><select name="packageName" required value={packageName} onChange={(event) => { const selected = event.target.value; setPackageName(selected); setPackageValueCents((packagePrices[selected] || 0) * 100); }}>
         <option value="">Selecione o pacote</option><option value="Celebração">Celebração — R$ 650,00</option><option value="Essencial">Essencial — R$ 450,00</option><option value="Luxo">Luxo — R$ 900,00</option>
       </select></label>
     </div></section>
@@ -144,12 +144,12 @@ export function ContractForm({ initialData = {} }: { initialData?: InitialData }
       <Field label="Município" name="city" defaultValue={initialData.city || ""}/>
     </div></section>
     <section className="contract-panel"><h2>Valores</h2><div className="contract-grid">
-      <label className="contract-field"><span>Valor do pacote</span><input type="text" readOnly value={packageName ? formatCurrency(packageCents) : "Selecione um pacote"}/></label>
+      <MoneyField label="Valor do pacote" name="packageValue" cents={packageValueCents} onChange={setPackageValueCents}/>
       <MoneyField label="Deslocamento" name="travel" cents={travelCents} onChange={setTravelCents}/>
       <label className="contract-field"><span>Valor total (pacote + deslocamento)</span><input type="text" readOnly value={formatCurrency(totalCents)}/><input type="hidden" name="total" value={centsToNumber(totalCents)}/></label>
       <MoneyField label="Entrada *" name="deposit" cents={effectiveDepositCents} onChange={(value) => { setDepositCents(value); setDepositEdited(true); }}/>
       <label className="contract-field"><span>Restante (calculado automaticamente)</span><input type="text" readOnly value={formatCurrency(balanceCents)}/><input type="hidden" name="balance" value={centsToNumber(balanceCents)}/></label>
-    </div><p className="contract-hint">Total = pacote + deslocamento. Entrada padrão: 50% do total; saldo = total − entrada.</p></section>
+    </div><p className="contract-hint">O valor do pacote é sugerido automaticamente, mas pode ser alterado. Total = pacote + deslocamento. Entrada padrão: 50% do total; saldo = total − entrada.</p></section>
     <section className="contract-panel"><h2>Itens do pacote</h2><div className="contract-grid">
       <Field label="Mesa de apoio (0 = não incluir)" name="mesa" type="number" min="0" step="1" defaultValue={initialData.mesa ?? 0}/>
       <label className="contract-field"><span>Taças de vidro (quantidade)</span><input name="tacas" type="number" min="0" step="1" list="glass-quantities" defaultValue={initialData.tacas ?? 0}/><datalist id="glass-quantities"><option value="30"/><option value="55"/><option value="90"/></datalist></label>
