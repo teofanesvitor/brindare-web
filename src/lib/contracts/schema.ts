@@ -43,6 +43,7 @@ export const contractSchema = z.object({
   city: z.string().trim().max(120).optional().default(""),
   venue: z.string().trim().min(1, "Informe o local do evento.").max(240),
   packageName: z.enum(["Celebração", "Essencial", "Luxo"]),
+  packageValue: money,
   total: money,
   deposit: money,
   balance: money,
@@ -53,7 +54,7 @@ export const contractSchema = z.object({
   sparkles: quantity,
   champagne: quantity,
 }).superRefine((value, ctx) => {
-  const expectedTotal = Number((packagePrices[value.packageName] + value.travel).toFixed(2));
+  const expectedTotal = Number((value.packageValue + value.travel).toFixed(2));
   if (value.total !== expectedTotal) {
     ctx.addIssue({ code: "custom", path: ["total"], message: "O valor total deve ser o valor do pacote mais o deslocamento." });
   }
